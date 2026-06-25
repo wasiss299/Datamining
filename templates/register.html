@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="row justify-content-center mt-5">
+  <div class="col-md-4">
+    <div class="card shadow">
+      <div class="card-header bg-success text-white text-center py-3">
+        <h5 class="mb-0"><i class="bi bi-person-plus"></i> Register</h5>
+        <small>Buat Akun Baru</small>
+      </div>
+      <div class="card-body p-4">
+        <form method="POST">
+          <div class="mb-3">
+            <label class="form-label">Username</label>
+            <div class="input-group">
+              <span class="input-group-text"><i class="bi bi-person"></i></span>
+              <input type="text" name="username" class="form-control" placeholder="Pilih username" required autofocus>
+            </div>
+          </div>
+          <div class="mb-3">
+            <label class="form-label">Password</label>
+            <div class="input-group">
+              <span class="input-group-text"><i class="bi bi-lock"></i></span>
+              <input type="password" name="password" class="form-control" placeholder="Minimal 6 karakter" required>
+            </div>
+          </div>
+          <div class="mb-4">
+            <label class="form-label">Konfirmasi Password</label>
+            <div class="input-group">
+              <span class="input-group-text"><i class="bi bi-lock-fill"></i></span>
+              <input type="password" name="confirm" class="form-control" placeholder="Ulangi password" required>
+            </div>
+          </div>
+          <button type="submit" class="btn btn-success w-100"><i class="bi bi-person-check"></i> Daftar</button>
+        </form>
+        <hr>
+        <p class="text-center mb-0 small">Sudah punya akun? <a href="{{ url_for('login') }}">Login di sini</a></p>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

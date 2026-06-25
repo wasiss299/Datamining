@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block content %}
+<h4 class="mb-4"><i class="bi bi-cloud-upload text-primary"></i> Upload Data CSV</h4>
+<div class="row justify-content-center">
+  <div class="col-md-6">
+    <div class="card p-4">
+      <h6 class="mb-3">Pilih file CSV dari Kaggle</h6>
+      <form method="POST" enctype="multipart/form-data">
+        <div class="mb-3">
+          <label class="form-label">File CSV</label>
+          <input type="file" name="file" class="form-control" accept=".csv" required>
+        </div>
+        <button class="btn btn-primary w-100"><i class="bi bi-upload"></i> Upload & Simpan ke Database</button>
+      </form>
+      <hr>
+      <small class="text-muted">Format kolom yang dibutuhkan: <code>InvoiceNo, CustomerID, InvoiceDate, Quantity, UnitPrice</code></small>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+{% block content %}
+
+{% if data_kosong %}
+  {% set pesan = "RFM Analysis belum dilakukan. Jalankan RFM Analysis terlebih dahulu." %}
+  {% set link = "rfm" %}
+  {% set label = "Ke RFM Analysis" %}
+  {% include "empty.html" %}
+
+{% else %}
+  <h4 class="mb-4"><i class="bi bi-diagram-3 text-primary"></i> K-Means Clustering</h4>
+
+  <div class="card mb-4 p-3">
+    <form method="POST" class="row g-2 align-items-end">
+      <div class="col-auto">
+        <label class="form-label fw-bold">Jumlah Cluster (k)</label>
+        <input type="number" name="k" value="{{ k }}" min="2" max="10" class="form-control" style="width:100px">
+      </div>
+      <div class="col-auto">
+        <button class="btn btn-primary"><i class="bi bi-play-fill"></i> Jalankan KMeans</button>
+      </div>
+      <div class="col-auto">
+        <a href="{{ url_for('hasil') }}" class="btn btn-success"><i class="bi bi-eye"></i> Lihat Hasil</a>
+      </div>
+    </form>
+  </div>
+
+  {% if elbow_data %}
+  <div class="row g-3">
+    <div class="col-md-6">
+      <div class="card p-3">
+        <div class="card-header bg-primary text-white">Elbow Method</div>
+        <div class="card-body"><canvas id="elbowChart" height="250"></canvas></div>
+      </div>
+    </div>
+    <div class="col-md-6">
+      <div class="card p-3">
+        <div class="card-header bg-success text-white">Silhouette Score</div>
+        <div class="card-body"><canvas id="silChart" height="250"></canvas></div>
+      </div>
+    </div>
+  </div>
+  {% endif %}
+
+{% endif %}
+{% endblock %}
+
+{% block scripts %}
+{% if not data_kosong and elbow_data %}
+<script>
+const kVals = {{ elbow_data.k | tojson }};
+const inertia = {{ elbow_data.inertia | tojson }};
+const silhouette = {{ elbow_data.silhouette | tojson }};
+
+new Chart(document.getElementById("elbowChart"), {
+  type: "line",
+  data: { labels: kVals, datasets: [{ label: "Inertia", data: inertia, borderColor: "#1a237e", backgroundColor: "rgba(26,35,126,.1)", fill: true, tension: .3 }] },
+  options: { scales: { y: { beginAtZero: false } } }
+});
+new Chart(document.getElementById("silChart"), {
+  type: "line",
+  data: { labels: kVals, datasets: [{ label: "Silhouette Score", data: silhouette, borderColor: "#2e7d32", backgroundColor: "rgba(46,125,50,.1)", fill: true, tension: .3 }] },
+  options: { scales: { y: { min: 0, max: 1 } } }
+});
+</script>
+{% endif %}
+{% endblock %}

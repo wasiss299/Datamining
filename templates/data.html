@@ -1,0 +1,117 @@
+{% extends "base.html" %}
+{% block content %}
+<h4 class="mb-4"><i class="bi bi-database text-primary"></i> Manajemen Data</h4>
+
+<!-- Upload CSV -->
+<div class="card mb-4">
+  <div class="card-header bg-primary text-white">
+    <i class="bi bi-cloud-upload"></i> Import Data CSV
+  </div>
+  <div class="card-body">
+    <form method="POST" enctype="multipart/form-data" class="row g-2 align-items-end">
+        <input type="hidden" name="action" value="upload">
+        <div class="col-md-7">
+            <label class="form-label fw-semibold">Pilih File CSV</label>
+            <input type="file" name="file" class="form-control" accept=".csv" required>
+            <small class="text-muted">Kolom: InvoiceNo, CustomerID, InvoiceDate, Quantity, UnitPrice, dst.</small>
+        </div>
+        <div class="col-md-3">
+            <button class="btn btn-primary w-100">
+            <i class="bi bi-upload"></i> Upload & Simpan
+            </button>
+        </div>
+    </form>
+    <hr>
+    <form method="POST" onsubmit="return confirm('Yakin ingin menghapus semua data? Seluruh hasil analisis juga akan terhapus.')">
+        <input type="hidden" name="action" value="reset">
+        <button class="btn btn-outline-danger">
+            <i class="bi bi-trash"></i> Reset Semua Data
+        </button>
+        <small class="text-muted ms-2">Menghapus seluruh data transaksi dan hasil analisis dari database.</small>
+    </form>
+  </div>
+</div>
+
+<!-- Info & Search -->
+<div class="card">
+  <div class="card-header bg-dark text-white d-flex justify-content-between align-items-center">
+    <span><i class="bi bi-table"></i> Data Transaksi
+      {% if total_rows %}<span class="badge bg-secondary ms-2">{{ "{:,}".format(total_rows) }} baris</span>{% endif %}
+    </span>
+    <form method="GET" class="d-flex gap-2">
+      <input type="text" name="search" value="{{ search }}" class="form-control form-control-sm" placeholder="Cari CustomerID / InvoiceNo..." style="width:250px">
+      <button class="btn btn-sm btn-light"><i class="bi bi-search"></i></button>
+      {% if search %}
+      <a href="{{ url_for('data') }}" class="btn btn-sm btn-outline-light">✕ Reset</a>
+      {% endif %}
+    </form>
+  </div>
+
+  {% if rows %}
+  <div class="card-body p-0">
+    <div class="table-responsive">
+      <table class="table table-sm table-striped table-hover mb-0">
+        <thead class="table-dark">
+          <tr>
+            <th>#</th>
+            {% for col in columns %}<th>{{ col }}</th>{% endfor %}
+          </tr>
+        </thead>
+        <tbody>
+          {% for row in rows %}
+          <tr>
+            <td class="text-muted small">{{ (page-1)*per_page + loop.index }}</td>
+            {% for col in columns %}
+            <td>{{ row[col] if row[col] is not none else '-' }}</td>
+            {% endfor %}
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- Pagination -->
+  <div class="card-footer d-flex justify-content-between align-items-center">
+    <small class="text-muted">
+      Menampilkan {{ (page-1)*per_page+1 }}–{{ [page*per_page, total_rows]|min }} dari {{ "{:,}".format(total_rows) }} baris
+    </small>
+    <nav>
+      <ul class="pagination pagination-sm mb-0">
+        <li class="page-item {% if page==1 %}disabled{% endif %}">
+          <a class="page-link" href="?page={{ page-1 }}&search={{ search }}">‹</a>
+        </li>
+        {% for p in range([1, page-2]|max, [total_pages+1, page+3]|min) %}
+        <li class="page-item {% if p==page %}active{% endif %}">
+          <a class="page-link" href="?page={{ p }}&search={{ search }}">{{ p }}</a>
+        </li>
+        {% endfor %}
+        <li class="page-item {% if page==total_pages %}disabled{% endif %}">
+          <a class="page-link" href="?page={{ page+1 }}&search={{ search }}">›</a>
+        </li>
+      </ul>
+    </nav>
+  </div>
+
+  {% else %}
+  <div class="card-body">
+    <div class="alert alert-info mb-0">
+      <i class="bi bi-info-circle"></i>
+      {% if search %}
+        Tidak ada data yang cocok dengan pencarian "<strong>{{ search }}</strong>".
+      {% else %}
+        Belum ada data. Silakan upload file CSV terlebih dahulu.
+      {% endif %}
+    </div>
+  </div>
+  {% endif %}
+</div>
+
+{% if rows %}
+<div class="mt-3">
+  <a href="{{ url_for('preprocessing') }}" class="btn btn-success">
+    <i class="bi bi-arrow-right"></i> Lanjut ke Preprocessing
+  </a>
+</div>
+{% endif %}
+{% endblock %}

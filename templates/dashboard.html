@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+{% block content %}
+<h4 class="mb-4"><i class="bi bi-speedometer2 text-primary"></i> Dashboard</h4>
+
+<div class="row g-3 mb-4">
+  <div class="col-md-4">
+    <div class="card stat-card p-3" style="border-color:#1a237e">
+      <div class="text-muted small">Total Transaksi</div>
+      <div class="fs-3 fw-bold text-primary">{{ "{:,}".format(stats.total_transaksi) }}</div>
+    </div>
+  </div>
+  <div class="col-md-4">
+    <div class="card stat-card p-3" style="border-color:#2e7d32">
+      <div class="text-muted small">Jumlah Customer</div>
+      <div class="fs-3 fw-bold text-success">{{ "{:,}".format(stats.total_customer) }}</div>
+    </div>
+  </div>
+  <div class="col-md-4">
+    <div class="card stat-card p-3" style="border-color:#e65100">
+      <div class="text-muted small">Jumlah Cluster</div>
+      <div class="fs-3 fw-bold text-warning">{{ stats.total_cluster }}</div>
+    </div>
+  </div>
+</div>
+
+{% if stats.cluster_dist %}
+<div class="row g-3">
+  <div class="col-md-6">
+    <div class="card p-3">
+      <div class="card-header bg-primary text-white">Distribusi Cluster (Pie)</div>
+      <div class="card-body"><canvas id="pieChart" height="250"></canvas></div>
+    </div>
+  </div>
+  <div class="col-md-6">
+    <div class="card p-3">
+      <div class="card-header bg-success text-white">Distribusi Cluster (Bar)</div>
+      <div class="card-body"><canvas id="barChart" height="250"></canvas></div>
+    </div>
+  </div>
+</div>
+{% else %}
+<div class="alert alert-info"><i class="bi bi-info-circle"></i> Belum ada data clustering. Mulai dari <a href="{{ url_for('data') }}">Manajemen Data</a>.</div>
+{% endif %}
+{% endblock %}
+
+{% block scripts %}
+{% if stats.cluster_dist %}
+<script>
+const dist = {{ stats.cluster_dist | tojson }};
+const labels = dist.map(d => "Cluster " + d.Cluster);
+const values = dist.map(d => d.n);
+const colors = ["#1a237e","#2e7d32","#e65100","#6a1b9a","#00838f","#f57f17"];
+
+new Chart(document.getElementById("pieChart"), {
+  type: "pie",
+  data: { labels, datasets: [{ data: values, backgroundColor: colors }] },
+  options: { plugins: { legend: { position: "bottom" } } }
+});
+new Chart(document.getElementById("barChart"), {
+  type: "bar",
+  data: { labels, datasets: [{ label: "Jumlah Customer", data: values, backgroundColor: colors }] },
+  options: { plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true } } }
+});
+</script>
+{% endif %}
+{% endblock %}
